@@ -1,0 +1,11 @@
+{
+  "env": {"QWEN_GATEWAY_KEY": "local"},
+  "modelProviders": {
+    "openai": [{"id": "qwen-free", "name": "Qwen (free gateway)", "envKey": "QWEN_GATEWAY_KEY", "baseUrl": "http://127.0.0.1:8788/v1"}]
+  },
+  "security": {"auth": {"selectedType": "openai"}},
+  "model": {
+    "name": "qwen-free"
+  },
+  "$version": 4
+}

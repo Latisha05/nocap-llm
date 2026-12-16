@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copperfinch</title>
+<style nonce="__NONCE__">
+/* Layout: slim header with live state, tabs, one working surface per tab. */
+:root { color-scheme: light; --bg:#eef1f2; --panel:#fff; --ink:#1a2327; --muted:#5a686e; --line:#d3dbde; --accent:#9c4a1d; --on-accent:#fff; --good:#1d7446; --warn:#8a5a00; --bad:#b3261e; --code:#e6ebed;
+  --display:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif; --body:"Segoe UI",system-ui,sans-serif; --mono:"Cascadia Mono",Consolas,monospace; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#12181b; --panel:#1a2226; --ink:#e3eaec; --muted:#9aa9af; --line:#2f3b40; --accent:#e0905f; --on-accent:#1d1009; --good:#6cc995; --warn:#e0b155; --bad:#ff9a90; --code:#232d32; } }
+* { box-sizing:border-box; }
+html, body { height:100%; margin:0; }
+body { background:var(--bg); color:var(--ink); font:15px/1.55 var(--body); display:flex; flex-direction:column; }
+[hidden] { display:none !important; }
+header, nav, main { width:100%; max-width:980px; margin:0 auto; padding:0 20px; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding-top:18px; }
+h1 { font:600 24px/1.2 var(--display); margin:0; }
+h2 { font:600 19px/1.3 var(--display); margin:0 0 10px; }
+h3 { font:600 16px/1.3 var(--display); margin:0; }
+.state { font-weight:600; } .good { color:var(--good); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+.state::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:currentColor; margin-right:7px; }
+.address { margin-left:auto; display:flex; align-items:center; gap:8px; }
+code, pre { font-family:var(--mono); font-size:13px; }
+code { background:var(--code); padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+nav { display:flex; gap:4px; margin-top:14px; border-bottom:1px solid var(--line); overflow-x:auto; flex:none; }
+nav button { background:none; border:0; border-bottom:3px solid transparent; border-radius:0; padding:9px 14px; color:var(--muted); white-space:nowrap; }
+nav button[aria-selected=true] { color:var(--ink); border-color:var(--accent); font-weight:600; }
+main { flex:1; min-height:0; padding-top:18px; padding-bottom:20px; overflow-y:auto; }
+button, input, textarea { font:inherit; color:inherit; }
+button { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 13px; cursor:pointer; }
+button:hover:not(:disabled) { border-color:var(--accent); } button:disabled { opacity:.55; cursor:default; }
+button.main { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+input[type=password], textarea { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; width:100%; }
+a { color:var(--accent); }
+#chat { height:100%; display:flex; flex-direction:column; gap:12px; }
+#messages { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+.msg { max-width:760px; overflow-wrap:anywhere; }
+.msg.user { align-self:flex-end; background:var(--code); padding:8px 13px; border-radius:8px; white-space:pre-wrap; max-width:80%; }
+.meta { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:4px; }
+details.think { color:var(--muted); font-size:13px; margin-bottom:6px; } details.think div { white-space:pre-wrap; max-height:220px; overflow:auto; }
+form { display:flex; gap:10px; align-items:flex-end; } textarea { resize:none; height:62px; }
+.row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.list { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:24px; }
+.item { padding:13px 16px; display:grid; grid-template-columns:1fr auto; gap:4px 16px; align-items:center; }
+.item + .item { border-top:1px solid var(--line); }
+.item .wide { grid-column:1 / -1; } .small { font-size:13px; }
+.numbers { font-variant-numeric:tabular-nums; } .numbers b { font:600 20px/1 var(--display); }
+.keyform { display:grid; grid-template-columns:1fr auto auto; gap:8px; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:8px 14px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-weight:600; color:var(--muted); font-size:13px; } tr:last-child td { border-bottom:0; }
+.prose { max-width:760px; } .prose h1 { font-size:22px; } .prose h2 { margin-top:26px; } .prose p, .prose ul, .prose ol { margin:8px 0; } .prose ul, .prose ol { padding-left:22px; } .prose .scroll { margin:10px 0; }
+.codebox { position:relative; margin:10px 0; } pre { background:var(--code); border-radius:7px; padding:13px 76px 13px 14px; margin:0; overflow-x:auto; } pre code { background:none; padding:0; overflow-wrap:normal; }
+.codebox button { position:absolute; top:7px; right:7px; font-size:13px; padding:3px 9px; }
+@media (max-width:640px) { .address { margin-left:0; } .keyform { grid-template-columns:1fr 1fr; } .keyform input { grid-column:1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Copperfinch</h1><span id="state" class="state muted" role="status">Checking</span>
+  <span class="address"><code id="address"></code><button id="copyaddr" type="button">Copy address</button></span>
+</header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="t-chat" data-tab="chat" aria-controls="chat" aria-selected="true">Chat</button>
+  <button role="tab" id="t-status" data-tab="status" aria-controls="status" aria-selected="false">Status and speed</button>
+  <button role="tab" id="t-keys" data-tab="keys" aria-controls="keys" aria-selected="false">Keys</button>
+  <button role="tab" id="t-docs" data-tab="docs" aria-controls="docs" aria-selected="false">Use in apps</button>
+</nav>
+<main>
+  <section id="chat" role="tabpanel" aria-labelledby="t-chat">
+    <div id="messages" aria-live="polite"><p id="hello" class="muted">Ask something to test the model. Each answer shows its speed and which model replied. Chats are not saved.</p></div>
+    <form id="ask"><textarea id="text" aria-label="Message" placeholder="Message Qwen. Enter sends, Shift+Enter adds a line."></textarea>
+      <button id="send" class="main" type="submit">Send</button></form>
+    <div class="row small"><label><input type="checkbox" id="strict" checked> Strict accuracy: say when unsure</label><button type="button" id="clear">New chat</button></div>
+  </section>
+  <section id="status" role="tabpanel" aria-labelledby="t-status" hidden>
+    <h2>Providers, in the order they are tried</h2><div id="providers" class="list"></div>
+    <h2>Recent requests</h2><div class="list scroll"><table><thead><tr><th>Time</th><th>Model</th><th>First response</th><th>Total</th><th>Tokens</th><th>Result</th></tr></thead><tbody id="recent"></tbody></table></div>
+  </section>
+  <section id="keys" role="tabpanel" aria-labelledby="t-keys" hidden>
+    <h2>Keys</h2><p class="muted">One working key is enough. Keys are saved only on this PC and are never shown again in full. Saving a new key replaces the old one straight away.</p>
+    <div id="keylist" class="list"></div>
+  </section>
+  <section id="docs" class="prose" role="tabpanel" aria-labelledby="t-docs" hidden></section>
+</main>
+<script nonce="__NONCE__">
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const STRICT = "Accuracy matters more than being helpful. If you are not sure something exists or is true, say so plainly instead of guessing. Point out false premises. Never invent names, numbers, quotes, sources, functions, flags or links. You have no live internet access, so say when a question needs current information.";
+
+/* Small Markdown renderer. Builds DOM nodes from text, so model output can never inject HTML. */
+function inline(parent, text) {
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*([^*\s][^*]*)\*/g; let at = 0, m;
+  while ((m = re.exec(text))) {
+    parent.append(text.slice(at, m.index)); at = re.lastIndex;
+    if (m[1]) parent.append(el("code", "", m[1])); else if (m[2]) { const b = el("strong"); inline(b, m[2]); parent.append(b); }
+    else if (m[3]) { const a = el("a", "", m[3]); a.href = m[4]; a.target = "_blank"; a.rel = "noopener noreferrer"; parent.append(a); }
+    else parent.append(el("em", "", m[5]));
+  }
+  parent.append(text.slice(at)); return parent;
+}
+async function copy(button, text) { const old = button.textContent; try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch { button.textContent = "Copy failed"; } setTimeout(() => button.textContent = old, 1400); }
+function markdown(target, src) {
+  target.replaceChildren(); const L = src.replace(/\r/g, "").split("\n"); let i = 0;
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  const special = l => /^\s*(```|#{1,6} |[-*] |\d+[.)] |\|)/.test(l);
+  while (i < L.length) {
+    const l = L[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if (/^\s*```/.test(l)) {
+      const code = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) code.push(L[i++]); i++;
+      const box = el("div", "codebox"), pre = el("pre"), b = el("button", "", "Copy"); b.type = "button"; b.onclick = () => copy(b, code.join("\n"));
+      pre.append(el("code", "", code.join("\n"))); box.append(pre, b); target.append(box);
+    } else if ((m = l.match(/^(#{1,6}) (.*)/))) { target.append(inline(el("h" + Math.min(m[1].length + (target.id === "docs" ? 0 : 1), 3)), m[2])); i++; }
+    else if (/^\s*\|/.test(l) && /^\s*\|[\s:|-]+$/.test(L[i + 1] || "")) {
+      const wrap = el("div", "scroll"), t = el("table"), row = (c, tag) => { const r = el("tr"); c.forEach(x => r.append(inline(el(tag), x))); return r; };
+      const head = el("thead"), body = el("tbody"); head.append(row(cells(l), "th")); i += 2;
+      while (i < L.length && /^\s*\|/.test(L[i])) body.append(row(cells(L[i++]), "td")); t.append(head, body); wrap.append(t); target.append(wrap);
+    } else if ((m = l.match(/^\s*([-*]|\d+[.)]) /))) {
+      const list = el(/\d/.test(m[1]) ? "ol" : "ul"); if (list.tagName === "OL") list.start = parseInt(m[1]);
+      while (i < L.length && (m = L[i].match(/^\s*(?:[-*]|\d+[.)]) (.*)/))) { list.append(inline(el("li"), m[1])); i++; } target.append(list);
+    } else { const p = [l]; i++; while (i < L.length && L[i].trim() && !special(L[i])) p.push(L[i++]); target.append(inline(el("p"), p.join(" "))); }
+  }
+}
+async function api(path, body) {
+  let r; try { r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); }
+  catch { throw new Error("The gateway is not answering. Run: ai status"); }
+  const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || "Error " + r.status); return d;
+}
+
+/* Tabs */
+const tabs = [...document.querySelectorAll("nav button")];
+function show(name) {
+  tabs.forEach(t => { const on = t.dataset.tab === name; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $(t.dataset.tab).hidden = !on; });
+  history.replaceState(null, "", "#" + name); if (name !== "docs") refresh(); else loadDocs();
+}
+tabs.forEach((t, i) => { t.onclick = () => show(t.dataset.tab); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); } }; });
+const base = location.origin + "/v1"; $("address").textContent = base; $("copyaddr").onclick = e => copy(e.target, base);
+async function loadDocs() { if ($("docs").childElementCount) return; try { markdown($("docs"), (await api("/api/docs")).markdown); } catch (e) { $("docs").textContent = e.message; } }
+
+/* Status and keys */
+const testing = new Set(); let last = null, keySig = "";
+const secs = s => s == null ? "" : s.toFixed(s < 10 ? 2 : 1) + " s";
+function drawStatus(d) {
+  const ready = d.providers.filter(p => p.state === "ready"), qwen = ready.some(p => /qwen/i.test(p.model)), s = $("state");
+  s.className = "state " + (qwen ? "good" : ready.length ? "warn" : "bad");
+  s.textContent = qwen ? "Qwen is ready" : ready.length ? "Backup model only" : d.providers.some(p => p.state === "resting") ? "Providers resting, try again soon" : "Add a key to start";
+  $("providers").replaceChildren(...d.providers.map(p => {
+    const row = el("div", "item"), left = el("div"), b = el("button", "", testing.has(p.name) ? "Testing" : "Test speed"), top = el("div", "row");
+    top.append(el("h3", "", p.label), el("span", "state small " + { ready: "good", resting: "warn", no_key: "muted" }[p.state], { ready: "Ready", resting: "Resting for " + p.rest_seconds + " s", no_key: "No key" }[p.state]));
+    left.append(top, el("div", "small muted", p.model + ". " + p.limits));
+    b.type = "button"; b.disabled = testing.has(p.name) || p.state === "no_key"; b.onclick = () => test(p.name); row.append(left, b);
+    if (p.speed) { const r = el("div", "wide row numbers");
+      if (p.speed.ok) [[p.speed.tokens_per_second, " tokens/s"], [p.speed.first_token, " s to first token"], [p.speed.total, " s total"]].forEach(([n, u]) => { const x = el("span"); x.append(el("b", "", n), u); r.append(x); });
+      else r.append(el("span", "bad", "Test failed: " + p.speed.error));
+      r.append(el("span", "small muted", "at " + new Date(p.speed.at * 1000).toLocaleTimeString())); row.append(r); }
+    return row; }));
+  $("recent").replaceChildren(...(d.recent.length ? d.recent.map(r => { const t = el("tr");
+    [new Date(r.at * 1000).toLocaleTimeString(), r.model || "", secs(r.first_byte), secs(r.total), r.tokens ?? ""].forEach(x => t.append(el("td", "", x)));
+    t.append(el("td", r.ok ? "good" : "bad", r.ok ? "Answered" : r.error)); return t; }) : [(() => { const t = el("tr"), c = el("td", "muted", "No requests since the gateway started."); c.colSpan = 6; t.append(c); return t; })()]));
+}
+function drawKeys(d) {
+  const sig = JSON.stringify(d.providers.map(p => p.keys)); if (sig === keySig) return; keySig = sig;   /* keep half-typed keys */
+  const seen = new Set();
+  $("keylist").replaceChildren(...d.providers.flatMap(p => p.keys.filter(k => !seen.has(k.name) && seen.add(k.name)).map(k => {
+    const row = el("div", "item"), left = el("div"), link = el("a", "", "Get a free key"), f = el("form", "wide keyform"), i = el("input"), save = el("button", "main", "Save"), del = el("button", "", "Remove"), note = el("div", "wide small");
+    const isId = /ACCOUNT_ID/.test(k.name), title = p.label + (isId ? " account ID" : " key");
+    left.append(el("h3", "", title), el("div", "small " + (k.set ? "good" : "muted"), k.set ? "Saved, ends in " + k.ends : "Not set"));
+    link.href = p.get_key; link.target = "_blank"; link.rel = "noopener noreferrer"; if (isId) link.textContent = "Find it";
+    i.type = "password"; i.autocomplete = "off"; i.id = "key-" + k.name; i.placeholder = k.set ? "Paste a new one to replace it" : "Paste it here"; i.setAttribute("aria-label", title); del.type = "button"; del.disabled = !k.set; note.setAttribute("role", "status");
+    const say = (t, c) => { note.textContent = t; note.className = "wide small " + c; };
+    const put = async v => { try { await api("/api/keys", { name: k.name, value: v }); i.value = ""; keySig = ""; await refresh(); flash(k.name, v ? "Saved. Testing it now." : "Removed.", "muted");
+      if (v && last.providers.find(x => x.name === p.name)?.state !== "no_key") { const r = await test(p.name); flash(k.name, r.ok ? "Saved and working: " + r.tokens_per_second + " tokens/s." : "Saved, but the test failed: " + r.error, r.ok ? "good" : "bad"); }
+      else if (v) flash(k.name, "Saved. This provider needs its other value too.", "warn"); } catch (e) { say(e.message, "bad"); } };
+    f.onsubmit = e => { e.preventDefault(); i.value.trim() ? put(i.value) : say("Paste a key first.", "bad"); };
+    del.onclick = () => { if (confirm("Remove the " + title + " from this PC?")) put(""); };
+    note.id = "note-" + k.name; f.append(i, save, del); row.append(left, link, f, note); return row; })));
+}
+function flash(name, text, cls) { const n = $("note-" + name); if (n) { n.textContent = text; n.className = "wide small " + cls; } }
+async function refresh() { try { last = await api("/api/status"); drawStatus(last); drawKeys(last); } catch (e) { $("state").className = "state bad"; $("state").textContent = e.message; } }
+async function test(name) { testing.add(name); if (last) drawStatus(last); let r; try { r = await api("/api/speed", { provider: name }); } catch (e) { r = { ok: false, error: e.message }; } testing.delete(name); await refresh(); return r; }
+
+/* Chat */
+let history_ = [], stop = null;
+async function send(text) {
+  $("hello")?.remove(); const box = $("messages"), near = () => box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  const mine = el("div", "msg user", text), msg = el("div", "msg"), think = el("details", "think"), thought = el("div"), out = el("div"), meta = el("div", "meta", "Waiting for the model");
+  think.append(el("summary", "", "Thinking"), thought); think.hidden = true; msg.append(think, out, meta); box.append(mine, msg); box.scrollTop = box.scrollHeight;
+  stop = new AbortController(); $("send").textContent = "Stop"; const t0 = performance.now(); let first = 0, answer = "", tokens = 0, pieces = 0, model = "", failed = "", drawn = 0;
+  const messages = [...($("strict").checked ? [{ role: "system", content: STRICT }] : []), ...history_, { role: "user", content: text }];
+  try {
+    const r = await fetch("/v1/chat/completions", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "qwen-free", stream: true, stream_options: { include_usage: true }, messages }) });
+    if (!r.ok) throw new Error((await r.json()).error?.message || "Error " + r.status);
+    model = r.headers.get("X-Model"); const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
+    for (;;) { const { value, done } = await reader.read(); if (done) break; buf += value; const lines = buf.split("\n"); buf = lines.pop(); const keep = near();
+      for (const l of lines) { if (!l.startsWith("data: {")) continue; const d = JSON.parse(l.slice(6)); if (d.error) throw new Error(d.error.message || "The provider stopped early"); tokens = d.usage?.completion_tokens || tokens;
+        for (const c of d.choices || []) { const a = c.delta?.content || "", b = c.delta?.reasoning_content || c.delta?.reasoning || ""; if (a || b) { first ||= performance.now(); pieces++; } answer += a; if (b) { think.hidden = false; thought.textContent += b; } } }
+      if (performance.now() - drawn > 80) { markdown(out, answer); drawn = performance.now(); if (first) meta.textContent = answer ? "Writing" : "Thinking"; }
+      if (keep) box.scrollTop = box.scrollHeight; }
+    if (!answer) failed = "The model sent an empty answer. Try again.";
+  } catch (e) { failed = e.name === "AbortError" ? "Stopped" : e instanceof TypeError ? "Connection lost. Run: ai status" : e.message; }
+  const keep = near(); markdown(out, answer); const end = performance.now(), n = tokens || pieces;
+  meta.textContent = [failed, model, first && ((first - t0) / 1000).toFixed(2) + " s to first token", first && n > 1 && Math.round(n / Math.max((end - first) / 1000, .01)) + " tokens/s", first && ((end - t0) / 1000).toFixed(1) + " s total"].filter(Boolean).join(", ");
+  if (failed) meta.classList.add("bad"); if (model && !/qwen/i.test(model)) meta.textContent += " (Qwen was unavailable, backup used)";
+  if (answer) history_.push({ role: "user", content: text }, { role: "assistant", content: answer }); else if (failed !== "Stopped") $("text").value ||= text;
+  if (keep) box.scrollTop = box.scrollHeight; stop = null; $("send").textContent = "Send"; refresh();
+}
+$("ask").onsubmit = e => { e.preventDefault(); if (stop) return stop.abort(); const t = $("text").value.trim(); if (t) { $("text").value = ""; send(t); } };
+$("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!stop) $("ask").requestSubmit(); } };
+$("clear").onclick = () => { stop?.abort(); history_ = []; $("messages").replaceChildren(el("p", "muted", "New chat started.")); $("text").focus(); };
+show(tabs.some(t => "#" + t.dataset.tab === location.hash) ? location.hash.slice(1) : "chat");
+setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+</script>
+</body>
+</html>

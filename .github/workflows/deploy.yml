@@ -1,0 +1,44 @@
+name: Deploy
+# Publishes the cloud gateway after every push to main, once the tests pass.
+# Needs the repository secret CLOUDFLARE_API_TOKEN (see cloud/README.md, "Automatic publishing").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloud
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      # Without the token, publishing is manual (npm run deploy), so skip quietly instead of failing every push.
+      - name: Check the Cloudflare token is saved
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Not published: the CLOUDFLARE_API_TOKEN repository secret is not saved. Publish with npm run deploy, or see cloud/README.md, Automatic publishing."
+          fi
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/checkout@v4
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: cloud/package-lock.json }
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm test
+      - name: Update the database
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run wrangler -- d1 migrations apply DB --remote
+      - name: Publish
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run wrangler -- deploy

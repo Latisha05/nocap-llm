@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "qwen-free": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Qwen (free gateway)",
+      "options": {"baseURL": "http://127.0.0.1:8788/v1", "apiKey": "local"},
+      "models": {"qwen-free": {"name": "Qwen free", "tool_call": true, "limit": {"context": 128000, "output": 8192}}}
+    }
+  },
+  "model": "qwen-free/qwen-free"
+}

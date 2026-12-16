@@ -1,0 +1,14 @@
+{
+  "name": "nocap-llm-cloud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "setup": "node scripts/setup-secrets.mjs",
+    "wrangler": "node scripts/wrangler.mjs",
+    "login": "node scripts/wrangler.mjs login",
+    "dev": "node scripts/wrangler.mjs dev --local",
+    "deploy": "npm test && node scripts/wrangler.mjs d1 migrations apply DB --remote && node scripts/wrangler.mjs deploy"
+  },
+  "devDependencies": { "wrangler": "4.174.0" }
+}

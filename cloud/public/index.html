@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Copperfinch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235fb4ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<main id="login" hidden>
+  <form id="loginform">
+    <h1>Copperfinch</h1>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+    <button class="main" type="submit">Log in</button>
+    <p id="loginerror" class="bad" role="alert"></p>
+  </form>
+</main>
+<div id="app" hidden>
+  <aside>
+    <h1>Copperfinch</h1>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="usage" aria-controls="usage">Usage</button>
+      <button role="tab" data-tab="activity" aria-controls="activity">Activity</button>
+      <button role="tab" data-tab="keys" aria-controls="keys">API keys</button>
+      <button role="tab" data-tab="providers" aria-controls="providers">Providers</button>
+      <button role="tab" data-tab="chat" aria-controls="chat">Chat</button>
+      <button role="tab" data-tab="bots" aria-controls="bots">Bots</button>
+      <button role="tab" data-tab="memory" aria-controls="memory">Memory</button>
+      <button role="tab" data-tab="docs" aria-controls="docs">API docs</button>
+    </nav>
+    <div class="foot">
+      <div class="quota"><span class="label">Free today</span><b id="q-pct"></b><progress id="q-bar" max="100" value="0" aria-label="Free allowance used"></progress><span id="q-reset" class="small muted"></span></div>
+      <span id="state" class="state muted" role="status">Checking</span>
+      <label><span>Night mode</span><input type="checkbox" role="switch" id="night" aria-label="Night mode"></label>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </aside>
+  <main id="panels">
+    <section id="usage" role="tabpanel" aria-label="Usage" hidden>
+      <div class="bar"><h2>Usage</h2><div class="row"><select id="u-key" aria-label="Key"></select><div id="u-days" class="seg" role="radiogroup" aria-label="Period"></div></div></div>
+      <div class="stats">
+        <div class="card"><span class="label">Requests</span><b id="s-req"></b></div>
+        <div class="card"><span class="label">Answered</span><b id="s-ok"></b></div>
+        <div class="card"><span class="label">Failed</span><b id="s-fail"></b></div>
+        <div class="card"><span class="label">Tokens in</span><b id="s-in"></b></div>
+        <div class="card"><span class="label">Tokens out</span><b id="s-out"></b></div>
+        <div class="card"><span class="label">Typical response</span><b id="s-ms"></b></div>
+      </div>
+      <div class="card"><div class="bar head"><h3>Requests per day</h3><span class="legend"><i class="k-ok"></i>Answered<i class="k-bad"></i>Failed</span></div><div id="chart" role="img"></div></div>
+      <div class="split">
+        <div class="card table"><h3>By key</h3><table><thead><tr><th>App</th><th class="num">Requests</th><th class="num">Failed</th><th class="num">Tokens</th><th class="num">Allowance used</th></tr></thead><tbody id="bykey"></tbody></table></div>
+        <div class="card table"><h3>By model, last 200 requests</h3><table><thead><tr><th>Model</th><th class="num">Requests</th><th class="num">First response</th><th class="num">Full answer</th></tr></thead><tbody id="bymodel"></tbody></table></div>
+      </div>
+    </section>
+    <section id="activity" role="tabpanel" aria-label="Activity" hidden>
+      <div class="bar"><h2>Activity</h2><div class="row"><select id="a-key" aria-label="Key"></select><div id="a-result" class="seg" role="radiogroup" aria-label="Result"></div></div></div>
+      <div class="card table"><table><thead><tr><th>Time</th><th>App</th><th>Result</th><th>Model</th><th class="num">First response</th><th class="num">Full answer</th><th class="num">Tokens in</th><th class="num">Tokens out</th></tr></thead><tbody id="log"></tbody></table></div>
+      <button id="more" type="button" hidden>Load older</button>
+    </section>
+    <section id="keys" role="tabpanel" aria-label="API keys" hidden>
+      <div class="bar"><h2>API keys</h2><button id="newkey" class="main" type="button">New key</button></div>
+      <div class="card table"><table><thead><tr><th>App</th><th>Key</th><th>Last used</th><th>Today</th><th>Last 14 days</th><th class="num">Per minute</th><th>Max tokens</th><th></th></tr></thead><tbody id="keylist"></tbody></table></div>
+    </section>
+    <section id="providers" role="tabpanel" aria-label="Providers" hidden>
+      <div class="bar"><h2>Providers</h2></div>
+      <div class="card table"><table><thead><tr><th>Provider</th><th>Status</th><th>Used for</th><th>Limit</th><th></th></tr></thead><tbody id="providerlist"></tbody></table></div>
+    </section>
+    <section id="chat" role="tabpanel" aria-label="Chat" hidden>
+      <div class="bar"><h2>Chat</h2><div class="row"><label class="check" title="Searches the web with Tavily for each message while on"><input type="checkbox" role="switch" id="web">Web search</label><label class="check"><input type="checkbox" role="switch" id="strict" checked>Strict accuracy</label><select id="c-model" aria-label="Model"></select><div id="c-kind" class="seg" role="radiogroup" aria-label="Route"></div><button type="button" id="clear">New chat</button></div></div>
+      <div id="messages" aria-live="polite"></div>
+      <div id="attached" hidden></div>
+      <form id="ask"><textarea id="text" rows="1" aria-label="Message" placeholder="Message, or paste an image"></textarea><input id="file" type="file" accept="image/*" multiple hidden><button id="attach" type="button" title="Attach images (up to 3)">Image</button><button id="send" class="main" type="submit">Send</button></form>
+    </section>
+    <section id="bots" role="tabpanel" aria-label="Bots" hidden>
+      <div class="bar"><h2>Bots</h2><div class="row"><select id="b-list" aria-label="Bot"></select><button id="b-new" class="main" type="button">New bot</button></div></div>
+      <p class="muted">Set a bot's prompt and knowledge base, then chat with it here to test before wiring it to WhatsApp. Tests use the free Live route, the same one a real bot uses, so answers match production. No memory or web search is added.</p>
+      <div id="b-empty" class="card" hidden><p class="muted">No bots yet. Create one for a client to give it a prompt and knowledge base.</p></div>
+      <div id="b-editor" class="bots" hidden>
+        <div class="card bot-config">
+          <div class="field"><label for="b-name">Name</label><input id="b-name" type="text" maxlength="60" autocomplete="off"></div>
+          <div class="field row2"><div><label for="b-model">Model</label><select id="b-model" aria-label="Model"></select></div><div><label for="b-max">Max tokens per answer</label><input id="b-max" type="number" min="256" max="8192" step="1" placeholder="No cap"></div></div>
+          <div class="field"><label for="b-prompt">System prompt</label><textarea id="b-prompt" rows="5" placeholder="You are the assistant for ... Be concise and friendly. Help customers find a vehicle, book a test drive, and answer questions."></textarea></div>
+          <div class="field grow"><label for="b-knowledge">Knowledge base</label><textarea id="b-knowledge" placeholder="Opening hours, location, models in stock, prices, finance and test-drive policies. The bot answers only from this."></textarea><span id="b-kb-size" class="small muted"></span></div>
+          <div class="row end"><span id="b-saved" class="small muted" role="status"></span><button id="b-delete" type="button">Delete</button><button id="b-save" class="main" type="button">Save</button></div>
+        </div>
+        <div class="card bot-test">
+          <div class="bar head"><h3>Test chat</h3><button id="b-clear" type="button">New chat</button></div>
+          <div id="b-messages" aria-live="polite"></div>
+          <form id="b-ask"><textarea id="b-text" rows="1" aria-label="Message as a customer" placeholder="Message as a customer"></textarea><button id="b-send" class="main" type="submit">Send</button></form>
+        </div>
+      </div>
+    </section>
+    <section id="memory" role="tabpanel" aria-label="Memory" hidden>
+      <div class="bar"><h2>Memory</h2><div class="row"><label class="check"><input type="checkbox" role="switch" id="m-on">Use memory</label><button id="m-clear" type="button">Delete all</button><button id="m-add" class="main" type="button">Add fact</button></div></div>
+      <p class="muted">Facts you share in chat are saved here, encrypted, and sent with Live chats. qwen4-free, test chats and your API keys never use them. <span id="m-size"></span></p>
+      <div class="card table"><table><thead><tr><th>Fact</th><th>From</th><th>Saved</th><th></th></tr></thead><tbody id="memorylist"></tbody></table></div>
+    </section>
+    <section id="docs" role="tabpanel" aria-label="API docs" hidden></section>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="d-title"><form id="d-form" autocomplete="off"><h2 id="d-title"></h2><div id="d-body"></div><p id="d-error" class="bad" role="alert"></p><div class="actions"><button id="d-cancel" type="button">Cancel</button><button id="d-ok" class="main" type="submit"></button></div></form></dialog>
+<div id="tip" hidden></div>
+<div id="toast" role="status" popover="manual"></div>
+<noscript>This dashboard needs JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
