@@ -1,106 +1,138 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="nocap-llm: free LLMs, one local URL, no cap" width="100%">
+  <img src="assets/banner.svg" alt="nocap-llm" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/price-%240-a6ff00?style=for-the-badge" alt="Price: $0">
-  <img src="https://img.shields.io/badge/API-OpenAI%20compatible-00e5ff?style=for-the-badge" alt="OpenAI compatible">
-  <img src="https://img.shields.io/badge/model-Qwen4%2035B-ff4ecd?style=for-the-badge" alt="Qwen4 35B">
-  <img src="https://img.shields.io/badge/python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12+">
-  <img src="https://img.shields.io/badge/Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/API-OpenAI%20compatible-111111?style=flat-square" alt="OpenAI compatible">
+  <img src="https://img.shields.io/badge/dependencies-none-2ea44f?style=flat-square" alt="No dependencies">
+  <img src="https://img.shields.io/badge/cost-free-2ea44f?style=flat-square" alt="Free">
 </p>
 
 <p align="center">
-  <b>Qwen4 for free, behind one OpenAI-style URL on your PC.</b><br>
-  It switches to the next free provider when one hits a limit, so your tools keep working.
+  A local, OpenAI-compatible gateway that sends requests to free hosted LLM tiers<br>
+  and moves to the next provider when one hits a limit or goes down.
 </p>
 
 ---
 
-## ⚡ Quick start
+## Overview
+
+nocap-llm runs a small Python server on `127.0.0.1:8788`. Any OpenAI-compatible tool can use it, such as the CLI, coding agents, your own scripts or the built-in dashboard. The server adds your provider key, paces requests to stay under free-tier limits, retries, and fails over across providers.
+
+```mermaid
+flowchart LR
+    subgraph Clients
+        A[ai CLI]
+        B[opencode / Qwen Code]
+        C[Your app]
+        D[Dashboard]
+    end
+    G{{"gateway.py<br/>127.0.0.1:8788/v1"}}
+    A & B & C & D --> G
+    G --> N[NVIDIA NIM<br/>Qwen4-35B]
+    G -.-> M[ModelScope]
+    G -.-> Q[Groq]
+    G -.-> CF[Cloudflare]
+    G -.-> BK[Nemotron backup]
+```
+
+## Requirements
+
+| | Required | Notes |
+|---|---|---|
+| **OS** | Windows 10 or 11 | Auto-start uses Task Scheduler |
+| **Python** | 3.12 or later, on `PATH` | Standard library only, no `pip install` needed |
+| **API key** | One free provider key | [NVIDIA NIM](https://build.nvidia.com) is recommended and is the only provider tested end to end |
+| **Optional** | ModelScope, Groq or Cloudflare keys | Extra failover capacity |
+| **Optional** | [opencode](https://opencode.ai) or Qwen Code | Set up automatically for coding |
+| **Optional** | [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) | Only for remote access through a tunnel |
+
+## Installation
 
 ```powershell
 git clone https://github.com/latisha05/nocap-llm.git
 cd nocap-llm
 powershell -ExecutionPolicy Bypass -File install.ps1
-ai ui   # add a free NVIDIA key, done
+ai ui
 ```
 
-## 🧠 How it works
+The installer copies the gateway to `%USERPROFILE%\.qwen-free`, adds the `ai` command to your `PATH`, and registers a Task Scheduler entry so it starts when you log in. Add your key on the dashboard's **Keys** tab. To remove it, run the same script with `-Uninstall`.
 
-```mermaid
-flowchart LR
-    A["ai CLI"] --> G
-    B["opencode / Qwen Code"] --> G
-    C["your app"] --> G
-    D["dashboard"] --> G
-    G{{"gateway.py<br/>127.0.0.1:8788/v1"}} -->|1| N["NVIDIA · Qwen4"]
-    G -.->|2| M["ModelScope"]
-    G -.->|3| Q["Groq"]
-    G -.->|4| CF["Cloudflare"]
-    G -.->|5| B2["Nemotron backup"]
+## Usage
+
+| Task | Command |
+|---|---|
+| Ask a question | `ai "question"` |
+| Interactive chat | `ai` |
+| Pipe a file | `type file.txt \| ai "summarise this"` |
+| Open the dashboard | `ai ui` |
+| Check health | `ai status` |
+| Any OpenAI client | Base URL `http://127.0.0.1:8788/v1`, model `qwen-free`, any API key |
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8788/v1", api_key="local")
+print(client.chat.completions.create(model="qwen-free", messages=[{"role": "user", "content": "Hi"}]).choices[0].message.content)
 ```
 
-The gateway adds your key, paces requests and retries. If a provider returns a 429 or a server error, it moves to the next one.
+## Performance
 
-## 🎮 Use it
+Measured with Qwen4-35B-A3B on NVIDIA NIM.
 
-| | |
+| Metric | Result |
 |---|---|
-| 💬 Chat | `ai "question"`, or just `ai` |
-| 📄 Pipe a file | `type file.txt \| ai "summarise this"` |
-| 🖥️ Dashboard | `ai ui` → chat, status, speed tests, keys |
-| 🧑‍💻 Code | `opencode` or `qwen` in any folder |
-| 🔌 Any app | base URL `http://127.0.0.1:8788/v1` · model `qwen-free` · any API key |
+| Time to first token | 0.3 s |
+| Throughput | 180–195 tokens/s |
+| 74k-token prompt | 2.3 s |
+| Local memory | ~50 MB |
+| Recovery after a crash | ~1.5 s |
 
-## 📊 Numbers (measured)
+## Reliability
 
-| | |
+| Failure | Handling |
 |---|---|
-| ⏱️ First token | **0.3 s** |
-| 🚀 Speed | **180–195 tok/s** |
-| 📚 74k-token prompt | **2.3 s** |
-| 🪶 Local RAM | **~50 MB** |
-| 🔁 Crash recovery | **~1.5 s** (supervisor restart) |
-| 🎯 Made-up facts | **refused 9/9** fake-question traps (small test) |
+| Gateway process crashes | A supervisor restarts it |
+| Supervisor stops | Task Scheduler restarts it within a minute |
+| Rate limits | Requests are paced to 38/min and short limits are waited out |
+| Primary model unavailable | Falls back to the next provider, then to Nemotron |
 
-## 🛡️ Built to stay up
-
-- **Crash?** A supervisor restarts it, and Windows restarts the supervisor.
-- **Rate limited?** It paces to 38 requests/min and waits out short limits.
-- **Qwen down?** Nemotron answers instead, and `ai` tells you.
-- **Private:** it listens on localhost only, keys stay in `%USERPROFILE%\.qwen-free\.env`, and prompts are never logged.
-
-## 🆓 Free providers
+## Providers
 
 | Provider | Model | Free tier |
 |---|---|---|
-| NVIDIA NIM ✅ | Qwen4-35B-A3B | 40/min · 10k/day |
-| ModelScope | Qwen3.8-27B + more | ~2k/day |
-| Cloudflare | Qwen3-30B-A3B | 10k neurons/day |
-| Groq | Qwen3.8-27B | 100/day |
+| NVIDIA NIM | Qwen4-35B-A3B | 40 req/min, 10k/day |
+| ModelScope | Qwen3.8-27B and others | ~2k/day |
+| Cloudflare Workers AI | Qwen3-30B-A3B | 10k neurons/day |
+| Groq | Qwen3.8-27B | 100 req/day |
 
-Edit the order or limits in [`providers.json`](providers.json). Providers without a key are skipped.
+Order and limits are set in [`providers.json`](providers.json). Providers without a key are skipped.
+
+## Security
+
+- It listens on localhost only and refuses requests from other web pages.
+- Keys are stored in `%USERPROFILE%\.qwen-free\.env`, outside the repository. The dashboard only ever shows the last 4 characters.
+- Prompts are not logged.
+- **Tunnel access (optional):** set `GATEWAY_SECRET` in `.env`. Requests coming through the tunnel must send it as `X-Gateway-Secret` and can only reach `/v1/`.
 
 <details>
-<summary><b>🚫 Doesn't work anymore / avoid</b></summary>
+<summary><b>Notes on free tiers</b></summary>
+<br>
 
-- Qwen Code free login (ended April 2026), OpenRouter `:free` Qwen (none left), Hugging Face free credits, Cerebras (card required)
-- chat.qwen.ai proxies, leaked keys, Colab-as-API, multi-accounting: they're fragile, risky or against the terms
-- Any free host may log prompts, so don't send client data or credentials
+- No longer free: Qwen Code login (ended April 2026), OpenRouter `:free` Qwen, Hugging Face free credits.
+- Avoid chat.qwen.ai proxies, shared keys, Colab-as-API and multiple accounts. They're fragile, risky or break the provider's terms.
+- Free hosts may log prompts, so don't send client data or credentials.
 
 </details>
 
-## ☁️ Cloud version
+## Cloud version
 
-| 🖥️ Local (this page) | ☁️ [Cloud](cloud/README.md) |
-|---|---|
-| Runs on your Windows PC | Runs on a Cloudflare Worker, so no PC is needed |
-| One shared local URL | Your own `cf_live_…` API keys for real apps |
-| Terminal + dashboard | Dashboard with memory, web search and bot testing |
+A serverless version for Cloudflare Workers that gives out its own API keys and needs no PC. See [cloud/README.md](cloud/README.md).
 
-**[→ Set up the cloud version](cloud/README.md)**
+## Development
 
----
-
-<p align="center"><sub>Tests: <code>python -m unittest</code> · <code>cd cloud && npm test</code></sub></p>
+```powershell
+python -m unittest          # gateway tests
+cd cloud; npm test          # Worker tests (Node 22.5+)
+```

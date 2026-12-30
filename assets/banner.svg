@@ -1,32 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="nocap-llm: free LLMs, one local URL, no cap">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="nocap-llm: a local OpenAI-compatible gateway for free LLM tiers">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d0b1f"/>
-      <stop offset="1" stop-color="#1b1140"/>
+      <stop offset="0" stop-color="#0b0d12"/>
+      <stop offset="1" stop-color="#141822"/>
     </linearGradient>
-    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#a6ff00"/>
-      <stop offset="0.5" stop-color="#00e5ff"/>
-      <stop offset="1" stop-color="#ff4ecd"/>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#a78bfa"/>
     </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.06"/>
     </pattern>
   </defs>
-  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
-  <rect width="1200" height="300" rx="24" fill="url(#grid)"/>
-  <circle cx="1040" cy="70" r="140" fill="#ff4ecd" opacity="0.12"/>
-  <circle cx="140" cy="260" r="120" fill="#00e5ff" opacity="0.10"/>
-  <text x="80" y="150" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="url(#txt)">nocap-llm</text>
-  <text x="84" y="205" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#e8e6ff">free LLMs. one local URL. no cap.</text>
-  <g font-family="Consolas, Menlo, monospace" font-size="20">
-    <rect x="84" y="232" width="380" height="40" rx="10" fill="#000000" opacity="0.45"/>
-    <text x="102" y="259" fill="#a6ff00">$</text>
-    <text x="124" y="259" fill="#e8e6ff">ai "explain this error"</text>
-  </g>
-  <g font-family="Consolas, Menlo, monospace" font-size="18" fill="#e8e6ff" opacity="0.85">
-    <text x="820" y="200">~190 tok/s · 0.3 s first token</text>
-    <text x="820" y="232">5 providers · auto failover</text>
-    <text x="820" y="264">$0 · ~50 MB RAM</text>
+  <rect width="1200" height="260" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="260" rx="16" fill="url(#dots)"/>
+  <rect x="80" y="70" width="48" height="4" rx="2" fill="url(#accent)"/>
+  <text x="78" y="140" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.5" fill="#f5f7fa">nocap-llm</text>
+  <text x="80" y="185" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#9aa4b2">Free LLMs behind one OpenAI-compatible endpoint, with automatic failover.</text>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="16" fill="#9aa4b2">
+    <rect x="820" y="62" width="300" height="96" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="842" y="94"><tspan fill="#7dd3fc">base_url</tspan>  127.0.0.1:8788/v1</text>
+    <text x="842" y="120"><tspan fill="#7dd3fc">model</tspan>     qwen-free</text>
+    <text x="842" y="146"><tspan fill="#7dd3fc">cost</tspan>      $0</text>
   </g>
 </svg>

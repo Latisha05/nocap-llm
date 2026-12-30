@@ -1,91 +1,95 @@
-<p align="center">
-  <img src="../assets/banner.svg" alt="nocap-llm" width="100%">
-</p>
-
-<h1 align="center">☁️ nocap-llm Cloud</h1>
+<h1 align="center">nocap-llm Cloud</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
-  <img src="https://img.shields.io/badge/D1-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="D1">
-  <img src="https://img.shields.io/badge/plan-Workers%20Free-a6ff00?style=for-the-badge" alt="Workers Free">
-  <img src="https://img.shields.io/badge/tests-52%20passing-00e5ff?style=for-the-badge" alt="52 tests">
+  <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
+  <img src="https://img.shields.io/badge/database-D1-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="D1">
+  <img src="https://img.shields.io/badge/node-22.5%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node 22.5+">
+  <img src="https://img.shields.io/badge/tests-52%20passing-2ea44f?style=flat-square" alt="52 tests passing">
 </p>
 
 <p align="center">
-  <b>The same gateway with no PC needed.</b><br>
-  It runs on a Cloudflare Worker, gives out your own <code>cf_live_…</code> API keys, and sends requests to free Qwen.
+  The nocap-llm gateway as a Cloudflare Worker.<br>
+  It gives out its own API keys and sends requests to free Qwen models, with no PC needed.
 </p>
 
 ---
 
-## 🧠 How it works
+## Architecture
 
 ```mermaid
 flowchart LR
-    App["your app<br/>cf_live_… key"] --> W{{"Cloudflare Worker"}}
-    Dash["dashboard"] --> W
-    W -->|qwen-free| CF["Cloudflare Qwen"]
-    W -->|fast-free| GM["Cloudflare Gemma"]
-    W -->|qwen4-free| NV["NVIDIA Qwen4"]
-    CF -.->|fallback| OR["OpenRouter<br/>(paid, optional)"]
-    GM -.-> OR
+    App["Your app<br/>cf_live_ key"] --> W{{Cloudflare Worker}}
+    Dash[Dashboard] --> W
+    W --> CF[Workers AI<br/>Qwen / Gemma]
+    W --> NV[NVIDIA NIM<br/>Qwen4]
+    CF -.-> OR["OpenRouter<br/>optional, paid"]
     NV -.-> OR
-    W --- DB[("D1 database")]
+    W --- DB[(D1)]
 ```
 
-It only falls back on a 429, a 5xx or a timeout. Any other error comes back straight away, so it never spends paid credit by accident.
+It only falls back after a 429, a 5xx, an error sent as HTTP 200, or no answer. Any other error is returned straight away, so paid credit is never spent by accident.
 
-| Key | Routes to |
+| Key type | Routes to |
 |---|---|
-| `cf_live_…` | `qwen-free` · `fast-free` · `qwen4-free`, then OpenRouter if you add a key |
-| `cf_test_…` | NVIDIA Qwen4 only (its free terms allow testing only) |
+| `cf_live_…` | `qwen-free`, `fast-free` (Workers AI) or `qwen4-free` (NVIDIA), then OpenRouter if configured |
+| `cf_test_…` | NVIDIA Qwen4 only, as its free terms allow testing only |
 
-## ✨ Features
+## Requirements
 
-| | |
+| | Required | Notes |
+|---|---|---|
+| **Cloudflare account** | Free plan | Stay on Workers Free so you can't be billed |
+| **Node.js** | 22.5 or later | Node 24 recommended. The tests use `node:sqlite` |
+| **Wrangler** | Installed by `npm install` | Uses its own login for this project |
+| **Optional** | NVIDIA NIM key | Enables `qwen4-free` and test keys |
+| **Optional** | OpenRouter key | Paid fallback. Off unless you add it |
+| **Optional** | Tavily key | Web search, 1,000/month free. Works without a key at lower limits |
+| **Optional** | GitHub CLI | Only for auto-deploy |
+
+## Features
+
+| Feature | Details |
 |---|---|
-| 🔑 **Your own API keys** | stored only as hashes, each with its own limits |
-| 💬 **Dashboard chat** | live chat, usage, providers, keys |
-| 🧠 **Memory** | short facts about you, encrypted, can be edited or turned off |
-| 🌐 **Web search** | Tavily top 5 results with links (1,000/month free with a key) |
-| 🤖 **Bots** | saved prompt + knowledge base per client, to test before going live |
-| 💸 **Can't bill you** | stops at 9,500 neurons/day on the Workers Free plan |
+| API keys | Your own keys, stored only as hashes, each with its own limits |
+| Dashboard | Chat, usage, providers and key management |
+| Memory | Short facts about you, encrypted, can be edited or turned off |
+| Web search | Top 5 Tavily results, with sources linked |
+| Bots | A saved prompt and knowledge base per client, to test before going live |
+| Cost guard | Stops at 9,500 neurons/day, under the Workers AI free limit |
 
-## ⚡ Deploy
+## Deployment
 
 ```bash
 cd cloud
 npm install
-npm run setup                       # dashboard login, saved to ~/.copperfinch/cloud.env
-npm run login                       # Wrangler login for this project only
-npm run wrangler d1 create nocap-llm   # paste the ID into wrangler.jsonc
-npm run deploy
+npm run setup                        # create the dashboard login and MASTER_KEY
+npm run login                        # Wrangler login for this project
+npm run wrangler d1 create nocap-llm # copy the ID into wrangler.jsonc
+npm run deploy                       # test, migrate and publish
 npm run wrangler secret bulk ~/.copperfinch/cloud.env
 ```
 
-Run it locally with `npm run wrangler d1 migrations apply DB --local`, then `npm run dev`.
+To run it locally: `npm run wrangler d1 migrations apply DB --local`, then `npm run dev`.
 
 <details>
-<summary><b>🔁 Auto-deploy from GitHub</b></summary>
+<summary><b>Automatic deployment from GitHub</b></summary>
+<br>
 
-1. Cloudflare dashboard → My Profile → API Tokens → **Edit Cloudflare Workers** template. Add **Account · D1 · Edit**.
+1. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template and add **Account · D1 · Edit**.
 2. `gh secret set CLOUDFLARE_API_TOKEN --repo <your-username>/<your-repo>`
 3. `gh workflow run Deploy --repo <your-username>/<your-repo>`
 
-After that, every push to `main` is tested and deployed. Delete the secret to stop.
+From then on, every push to `main` is tested and deployed. Delete the secret to turn this off.
 
 </details>
 
-<details>
-<summary><b>🛡️ Security</b></summary>
+## Security
 
 - App keys are stored only as hashes. Provider keys and memory are encrypted with the `MASTER_KEY` Worker secret.
-- Login allows 5 tries per 15 minutes per network. Cookies are HttpOnly and SameSite=Strict. Sessions last up to 7 days.
-- Limits are counted in single database updates, so parallel requests can't get around them.
-- Prompts and answers aren't stored. Logs keep timings, status codes and fixed error labels only.
-
-</details>
+- Login allows 5 attempts per network every 15 minutes. Cookies are HttpOnly and SameSite=Strict, and sessions last up to 7 days.
+- Limits are enforced in single atomic database updates.
+- Prompts and answers are not stored. Request logs keep only timings, status codes and fixed error labels.
 
 ---
 
-<p align="center"><sub><code>npm test</code> covers login, keys, limits, routing, encryption, failover and bots · <a href="../README.md">← back to nocap-llm</a></sub></p>
+<p align="center"><sub><a href="../README.md">Back to nocap-llm</a></sub></p>
