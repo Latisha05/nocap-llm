@@ -93,7 +93,13 @@ Edit the order or limits in [`providers.json`](providers.json). Providers withou
 
 ## ☁️ Cloud version
 
-Want API keys for real apps with no PC running? See [**cloud/**](cloud/README.md). It's a Cloudflare Worker with its own keys, usage limits, chat memory and web search.
+| 🖥️ Local (this page) | ☁️ [Cloud](cloud/README.md) |
+|---|---|
+| Runs on your Windows PC | Runs on a Cloudflare Worker, so no PC is needed |
+| One shared local URL | Your own `cf_live_…` API keys for real apps |
+| Terminal + dashboard | Dashboard with memory, web search and bot testing |
+
+**[→ Set up the cloud version](cloud/README.md)**
 
 ---
 
