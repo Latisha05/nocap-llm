@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="nocap-llm: free LLMs, one local URL, no cap">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d0b1f"/>
+      <stop offset="1" stop-color="#1b1140"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a6ff00"/>
+      <stop offset="0.5" stop-color="#00e5ff"/>
+      <stop offset="1" stop-color="#ff4ecd"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="24" fill="url(#grid)"/>
+  <circle cx="1040" cy="70" r="140" fill="#ff4ecd" opacity="0.12"/>
+  <circle cx="140" cy="260" r="120" fill="#00e5ff" opacity="0.10"/>
+  <text x="80" y="150" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="url(#txt)">nocap-llm</text>
+  <text x="84" y="205" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#e8e6ff">free LLMs. one local URL. no cap.</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="20">
+    <rect x="84" y="232" width="380" height="40" rx="10" fill="#000000" opacity="0.45"/>
+    <text x="102" y="259" fill="#a6ff00">$</text>
+    <text x="124" y="259" fill="#e8e6ff">ai "explain this error"</text>
+  </g>
+  <g font-family="Consolas, Menlo, monospace" font-size="18" fill="#e8e6ff" opacity="0.85">
+    <text x="820" y="200">~190 tok/s · 0.3 s first token</text>
+    <text x="820" y="232">5 providers · auto failover</text>
+    <text x="820" y="264">$0 · ~50 MB RAM</text>
+  </g>
+</svg>
